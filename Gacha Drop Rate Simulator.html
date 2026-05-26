@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gacha Drop Rate Simulator</title>
+  <style>
+    :root{
+      --bg:#050407;
+      --bg2:#0c0710;
+      --card:#120b14;
+      --card2:#1b0f20;
+      --soft:#27142d;
+      --line:rgba(255,185,218,.16);
+      --text:#fff7fb;
+      --muted:#e8b9ce;
+      --muted2:#b9859d;
+      --good:#72f0ba;
+      --bad:#ff4f8b;
+      --warn:#ffd36f;
+      --blue:#ff8fc8;
+      --purple:#ff4fad;
+      --pink:#ff2f92;
+      --orange:#ffb0d1;
+      --ssr:#ffcf5a;
+      --sr:#ff4fad;
+      --r:#ff8fc8;
+      --n:#9ee6c6;
+      --shadow: 0 24px 80px rgba(255,47,146,.16), 0 18px 70px rgba(0,0,0,.58);
+      --radius: 22px;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(circle at 12% -8%,rgba(255,115,189,.28),transparent 30%),radial-gradient(circle at 92% 2%,rgba(98,216,255,.25),transparent 26%),radial-gradient(circle at 65% 90%,rgba(185,135,255,.16),transparent 30%),linear-gradient(180deg,#070b16 0%,#0a1023 46%,#0f1731 100%)}
+    button,input,select{font:inherit} button{cursor:pointer} a{color:inherit}.hidden{display:none!important}
+    .page{width:min(1480px,calc(100% - 28px));margin:0 auto;padding:24px 0 58px}.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:34px;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.045)),linear-gradient(135deg,rgba(98,216,255,.11),rgba(255,115,189,.09));box-shadow:var(--shadow);padding:32px}.hero:before{content:"";position:absolute;inset:-2px;background:radial-gradient(circle at 20% 12%,rgba(255,255,255,.2),transparent 16%),radial-gradient(circle at 88% 20%,rgba(255,207,90,.22),transparent 18%);pointer-events:none}.hero-inner{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:end}.kicker{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.075);color:#dfe9ff;font-size:12px;font-weight:950;letter-spacing:.06em;text-transform:uppercase}h1{margin:16px 0 12px;font-size:clamp(34px,5.2vw,72px);line-height:.94;letter-spacing:-.055em}.subtitle{max-width:850px;margin:0;color:#d9e2fb;font-size:clamp(15px,1.55vw,20px);line-height:1.65}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.hero-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mini-card{padding:16px;border:1px solid rgba(255,255,255,.13);background:rgba(8,13,29,.48);border-radius:20px;backdrop-filter:blur(16px)}.mini-card b{display:block;font-size:25px;letter-spacing:-.04em}.mini-card span{display:block;margin-top:3px;color:var(--muted);font-size:12px;font-weight:750}
+    .tabs-shell{position:sticky;top:10px;z-index:20;margin:16px 0 18px;padding:8px;border:1px solid var(--line);border-radius:22px;background:rgba(9,14,30,.82);backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.22)}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tab-btn{border:1px solid transparent;border-radius:16px;background:transparent;color:var(--muted);padding:12px 14px;font-weight:950;transition:.2s ease}.tab-btn:hover{background:rgba(255,255,255,.06);color:#fff}.tab-btn.active{background:linear-gradient(135deg,rgba(98,216,255,.22),rgba(185,135,255,.20));border-color:rgba(255,255,255,.14);color:#fff;box-shadow:0 10px 30px rgba(98,216,255,.13)}
+    .tab-panel{display:none}.tab-panel.active{display:block}.section-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.full{grid-column:1/-1}.card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.032)),rgba(14,21,47,.9);border-radius:var(--radius);box-shadow:0 18px 55px rgba(0,0,0,.24);overflow:hidden}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:21px 22px 14px;border-bottom:1px solid rgba(255,255,255,.08)}.card-title{margin:0;font-size:22px;letter-spacing:-.025em}.card-desc{margin:8px 0 0;color:var(--muted);line-height:1.55;font-size:14px}.card-body{padding:22px}.mode-note{padding:14px 16px;border:1px solid rgba(98,216,255,.22);background:rgba(98,216,255,.075);border-radius:18px;color:#dff7ff;line-height:1.55}.pill{display:inline-flex;align-items:center;gap:7px;width:max-content;padding:8px 11px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.065);color:#eaf0ff;font-size:12px;font-weight:950}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.field{display:flex;flex-direction:column;gap:8px}label{color:#edf3ff;font-size:13px;font-weight:950}.hint{color:var(--muted2);font-size:12px;line-height:1.45}input,select{width:100%;border:1px solid rgba(255,255,255,.13);background:rgba(4,9,23,.44);color:var(--text);border-radius:14px;padding:12px 13px;outline:none;transition:.18s ease}input:focus,select:focus{border-color:rgba(98,216,255,.6);box-shadow:0 0 0 4px rgba(98,216,255,.12)}select option{background:#111936;color:#fff}.btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}.btn{border:0;border-radius:15px;padding:12px 16px;color:#07101f;background:linear-gradient(135deg,var(--blue),var(--purple));font-weight:950;box-shadow:0 12px 34px rgba(98,216,255,.16);transition:.18s ease}.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}.btn:active{transform:translateY(0) scale(.99)}.btn.secondary{color:var(--text);background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);box-shadow:none}.btn.danger{color:#fff;background:rgba(255,92,122,.15);border:1px solid rgba(255,92,122,.36);box-shadow:none}.btn.small{padding:8px 11px;border-radius:11px;font-size:12px}.status{margin-top:16px;padding:13px 14px;border:1px solid rgba(255,255,255,.11);border-radius:16px;background:rgba(255,255,255,.052);color:var(--muted);line-height:1.55}.status.good{border-color:rgba(82,230,155,.34);background:rgba(82,230,155,.09);color:#d8ffeb}.status.bad{border-color:rgba(255,92,122,.38);background:rgba(255,92,122,.1);color:#ffd7df}.status.warn{border-color:rgba(255,211,110,.36);background:rgba(255,211,110,.1);color:#fff0c8}.rate-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:14px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(255,255,255,.055)}.rate-total strong{font-size:28px;letter-spacing:-.04em}.progress{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:12px}.progress span{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--blue),var(--purple),var(--pink));transition:width .35s ease}.table-wrap{overflow:auto;border:1px solid rgba(255,255,255,.09);border-radius:18px}table{width:100%;border-collapse:collapse;min-width:640px}th,td{padding:12px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:middle}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#e8eeff;background:rgba(255,255,255,.055)}td{font-size:14px;color:#dfe7ff}tr:last-child td{border-bottom:0}.summary-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.summary-card{padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(255,255,255,.055);min-height:108px}.summary-card .label{color:var(--muted);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.04em}.summary-card .value{margin-top:8px;font-size:30px;font-weight:950;letter-spacing:-.04em}.summary-card .sub{margin-top:6px;color:var(--muted2);font-size:12px;line-height:1.45}.split{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.chart-box{padding:16px;border:1px solid rgba(255,255,255,.09);border-radius:20px;background:rgba(255,255,255,.04)}.chart-title{margin:0 0 14px;font-size:16px}.bar-row{display:grid;grid-template-columns:52px 1fr 80px;gap:10px;align-items:center;margin:10px 0;color:#dce5ff;font-size:13px}.bar{height:13px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden}.bar span{display:block;width:0;height:100%;border-radius:999px;transition:width .45s ease}.bar span.SSR{background:linear-gradient(90deg,var(--ssr),var(--ssr2))}.bar span.SR{background:linear-gradient(90deg,var(--sr),var(--sr2))}.bar span.R{background:linear-gradient(90deg,var(--r),var(--r2))}.bar span.N{background:linear-gradient(90deg,var(--n),var(--n2))}.empty{border:1px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.035);border-radius:18px;padding:22px;text-align:center;color:var(--muted);line-height:1.6}.item-list{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.06);font-size:12px;font-weight:900}.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;font-weight:950;color:#edf3ff}.toggle input{display:none}.switch{width:48px;height:28px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);padding:3px;transition:.2s ease}.switch:before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s ease}.toggle input:checked+.switch{background:linear-gradient(135deg,var(--blue),var(--purple))}.toggle input:checked+.switch:before{transform:translateX(20px)}
+    .rarity-badge{display:inline-flex;align-items:center;justify-content:center;min-width:48px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:1000;border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 0 18px rgba(255,255,255,.05)}.rarity-badge.SSR,.chip.SSR{background:linear-gradient(135deg,rgba(255,207,90,.22),rgba(255,79,163,.20));color:#fff3c8;border-color:rgba(255,207,90,.42)}.rarity-badge.SR,.chip.SR{background:linear-gradient(135deg,rgba(168,121,255,.24),rgba(109,125,255,.18));color:#eadcff;border-color:rgba(168,121,255,.42)}.rarity-badge.R,.chip.R{background:linear-gradient(135deg,rgba(85,217,255,.22),rgba(24,168,255,.18));color:#d9f7ff;border-color:rgba(85,217,255,.42)}.rarity-badge.N,.chip.N{background:linear-gradient(135deg,rgba(119,230,165,.20),rgba(107,120,158,.16));color:#dfffe9;border-color:rgba(119,230,165,.38)}.rarity-dot{width:10px;height:10px;border-radius:999px;display:inline-block}.rarity-dot.SSR{background:linear-gradient(135deg,var(--ssr),var(--ssr2))}.rarity-dot.SR{background:linear-gradient(135deg,var(--sr),var(--sr2))}.rarity-dot.R{background:linear-gradient(135deg,var(--r),var(--r2))}.rarity-dot.N{background:linear-gradient(135deg,var(--n),var(--n2))}
+    .toast{position:fixed;right:18px;bottom:18px;z-index:60;max-width:380px;padding:14px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:rgba(12,18,38,.94);box-shadow:var(--shadow);color:#fff;transform:translateY(24px);opacity:0;pointer-events:none;transition:.25s ease;line-height:1.45}.toast.show{transform:translateY(0);opacity:1}.footer-note{margin-top:18px;color:var(--muted2);text-align:center;font-size:13px;line-height:1.6}
+    @media(max-width:1100px){.hero-inner,.section-grid,.split{grid-template-columns:1fr}.hero-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:720px){.page{width:min(100% - 18px,1480px);padding-top:10px}.hero{padding:23px;border-radius:24px}.tabs{grid-template-columns:1fr}.tabs-shell{position:relative;top:auto}.hero-metrics,.form-grid,.form-grid.three,.summary-grid{grid-template-columns:1fr}.card-head{flex-direction:column}.card-body,.card-head{padding:18px}table{min-width:560px}.bar-row{grid-template-columns:45px 1fr 70px}}
+  
+    /* Black Pink polished theme override */
+    .hero{
+      background:
+        linear-gradient(135deg, rgba(255,47,146,.23), rgba(255,255,255,.045)),
+        linear-gradient(180deg, rgba(20,8,22,.94), rgba(8,5,10,.88)) !important;
+      border-color:rgba(255,143,200,.24) !important;
+      box-shadow:0 28px 90px rgba(255,47,146,.18), 0 30px 90px rgba(0,0,0,.5) !important;
+    }
+
+    .hero:before{
+      background:
+        radial-gradient(circle at 16% 12%, rgba(255,255,255,.16), transparent 16%),
+        radial-gradient(circle at 84% 16%, rgba(255,47,146,.32), transparent 22%),
+        linear-gradient(90deg, transparent, rgba(255,143,200,.08), transparent) !important;
+    }
+
+    h1{
+      background:linear-gradient(90deg, #fff 0%, #ffd8ea 28%, #ff67b5 62%, #ff2f92 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      text-shadow:0 18px 48px rgba(255,47,146,.18);
+    }
+
+    .kicker, .pill, .nav a{
+      border-color:rgba(255,143,200,.22) !important;
+      background:rgba(255,47,146,.08) !important;
+    }
+
+    .nav a:hover, .tab-btn:hover{
+      background:rgba(255,47,146,.16) !important;
+      border-color:rgba(255,143,200,.45) !important;
+      box-shadow:0 12px 34px rgba(255,47,146,.14);
+    }
+
+    .card{
+      background:
+        linear-gradient(180deg, rgba(255,143,200,.08), rgba(255,255,255,.025)),
+        rgba(13,8,15,.92) !important;
+      border-color:rgba(255,185,218,.14) !important;
+      box-shadow:0 20px 60px rgba(0,0,0,.36), 0 16px 48px rgba(255,47,146,.07) !important;
+    }
+
+    .card-head{
+      background:linear-gradient(90deg, rgba(255,47,146,.08), rgba(255,143,200,.025), transparent);
+      border-bottom-color:rgba(255,185,218,.12) !important;
+    }
+
+    input, select{
+      background:rgba(5,3,7,.72) !important;
+      border-color:rgba(255,185,218,.15) !important;
+      color:#fff8fb !important;
+    }
+
+    input:focus, select:focus{
+      border-color:rgba(255,79,173,.72) !important;
+      box-shadow:0 0 0 4px rgba(255,47,146,.16) !important;
+    }
+
+    .btn{
+      color:#fff !important;
+      background:linear-gradient(135deg, #ff2f92 0%, #ff67b5 54%, #ff9ccc 100%) !important;
+      box-shadow:0 14px 36px rgba(255,47,146,.22) !important;
+    }
+
+    .btn.secondary{
+      background:rgba(255,143,200,.08) !important;
+      border:1px solid rgba(255,185,218,.18) !important;
+      box-shadow:none !important;
+    }
+
+    .btn.danger{
+      background:rgba(255,47,100,.13) !important;
+      border:1px solid rgba(255,79,139,.35) !important;
+    }
+
+    .summary-card, .mini-card, .chart-box, .rate-total{
+      background:linear-gradient(180deg, rgba(255,143,200,.075), rgba(255,255,255,.025)) !important;
+      border-color:rgba(255,185,218,.14) !important;
+    }
+
+    .summary-card .value, .mini-card b{
+      color:#fff;
+      text-shadow:0 0 28px rgba(255,47,146,.22);
+    }
+
+    .progress span, .bar span{
+      background:linear-gradient(90deg, #ff2f92, #ff67b5, #ffd1e6) !important;
+    }
+
+    th{
+      background:rgba(255,47,146,.09) !important;
+      color:#ffd8ea !important;
+    }
+
+    td{
+      color:#fff3f8 !important;
+    }
+
+    .empty{
+      background:rgba(255,143,200,.04) !important;
+      border-color:rgba(255,185,218,.18) !important;
+      color:#e8b9ce !important;
+    }
+
+    .status{
+      background:rgba(255,143,200,.055) !important;
+      border-color:rgba(255,185,218,.14) !important;
+    }
+
+    .status.good{
+      background:rgba(114,240,186,.08) !important;
+      border-color:rgba(114,240,186,.32) !important;
+    }
+
+    .status.bad{
+      background:rgba(255,79,139,.1) !important;
+      border-color:rgba(255,79,139,.36) !important;
+    }
+
+    .status.warn{
+      background:rgba(255,211,111,.09) !important;
+      border-color:rgba(255,211,111,.32) !important;
+    }
+
+    .SSR{
+      background:linear-gradient(135deg, rgba(255,207,90,.26), rgba(255,47,146,.18)) !important;
+      color:#fff4c7 !important;
+      border-color:rgba(255,207,90,.5) !important;
+      box-shadow:0 0 18px rgba(255,207,90,.12);
+    }
+
+    .SR{
+      background:linear-gradient(135deg, rgba(255,79,173,.25), rgba(142,68,255,.14)) !important;
+      color:#ffe0f0 !important;
+      border-color:rgba(255,79,173,.48) !important;
+      box-shadow:0 0 18px rgba(255,79,173,.12);
+    }
+
+    .R{
+      background:linear-gradient(135deg, rgba(255,143,200,.22), rgba(255,255,255,.08)) !important;
+      color:#fff0f7 !important;
+      border-color:rgba(255,143,200,.44) !important;
+    }
+
+    .N{
+      background:linear-gradient(135deg, rgba(158,230,198,.18), rgba(255,255,255,.055)) !important;
+      color:#dbffef !important;
+      border-color:rgba(158,230,198,.36) !important;
+    }
+
+    .chip{
+      background:rgba(255,143,200,.07) !important;
+      border-color:rgba(255,185,218,.15) !important;
+    }
+
+    .toast{
+      background:rgba(15,7,17,.94) !important;
+      border-color:rgba(255,143,200,.28) !important;
+      box-shadow:0 22px 70px rgba(255,47,146,.2), 0 18px 70px rgba(0,0,0,.55) !important;
+    }
+
+    .switch{
+      background:rgba(255,143,200,.16) !important;
+      border-color:rgba(255,185,218,.22) !important;
+    }
+
+    .toggle input:checked + .switch{
+      background:linear-gradient(135deg, #ff2f92, #ff9ccc) !important;
+    }
+
+  
+    .money-positive{color:#72f0ba!important;text-shadow:0 0 22px rgba(114,240,186,.16)}
+    .money-negative{color:#ff6f9e!important;text-shadow:0 0 22px rgba(255,79,139,.18)}
+    .economy-note{border:1px solid rgba(255,185,218,.14);background:rgba(255,143,200,.055);border-radius:18px;padding:14px;color:var(--muted);line-height:1.55}
+
+    .card-help{
+      margin-top:8px;
+      color:#e8b9ce;
+      font-size:12px;
+      line-height:1.45;
+      opacity:.94;
+    }
+    .summary-card .label{
+      display:flex;
+      align-items:center;
+      gap:7px;
+    }
+    .help-dot{
+      display:inline-flex;
+      width:18px;
+      height:18px;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      background:rgba(255,143,200,.13);
+      border:1px solid rgba(255,185,218,.22);
+      color:#ffd8ea;
+      font-size:11px;
+      font-weight:950;
+      flex:0 0 auto;
+    }
+
+  
+    .hero-credit{
+      margin-top:18px;
+      display:inline-flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:9px;
+      padding:11px 15px;
+      border-radius:999px;
+      border:1px solid rgba(215,156,255,.26);
+      background:
+        linear-gradient(135deg, rgba(149,68,255,.16), rgba(255,79,173,.10)),
+        rgba(255,255,255,.035);
+      color:#f2d9ff;
+      box-shadow:0 12px 34px rgba(160,72,255,.12);
+      font-size:13px;
+      font-weight:800;
+    }
+    .hero-credit strong{
+      color:#ffffff;
+      letter-spacing:.02em;
+    }
+    .hero-credit em{
+      font-style:normal;
+      color:#e5b6ff;
+      font-weight:950;
+      text-shadow:0 0 20px rgba(190,120,255,.28);
+    }
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <span class="kicker">🎲 Player-first / Admin-ready</span>
+          <h1>Gacha Drop Rate Simulator</h1>
+          <p class="subtitle">เว็บจำลองกาชาใช้ง่าย เห็นผลไว ดูโอกาสได้ SSR ตั้งค่า Rate / Item Pool / Pity / Free Roll และ Export CSV ครบในไฟล์เดียว</p>
+          <div class="hero-credit">
+            <span>Made with love by</span>
+            <strong>SR : Cartoon</strong>
+            <em>Purple Team 💜🧸</em>
+          </div>
+          <div class="hero-actions">
+            <button class="btn" data-tab-jump="player">เริ่มจำลองทันที</button>
+            <button class="btn secondary" data-tab-jump="admin">ตั้งค่า Admin</button>
+            <button class="btn secondary" data-tab-jump="analytics">ดู History / Export</button>
+          </div>
+        </div>
+        <div class="hero-metrics">
+          <div class="mini-card"><b id="heroRate">100%</b><span>Rate Total</span></div>
+          <div class="mini-card"><b id="heroItems">0</b><span>Items in Pool</span></div>
+          <div class="mini-card"><b id="heroHistory">0</b><span>History Runs</span></div>
+          <div class="mini-card"><b id="heroPity">OFF</b><span>Pity System</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs-shell">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="player">🎮 Player Simulator</button>
+        <button class="tab-btn" data-tab="admin">⚙️ Admin Setup</button>
+        <button class="tab-btn" data-tab="analytics">📊 Analytics & Export</button>
+      </div>
+    </div>
+
+    <section class="tab-panel active" id="tab-player">
+      <div class="section-grid">
+        <div class="full mode-note"><b>แนะนำการใช้งาน:</b> ถ้าต้องการทดลองแบบผู้เล่น ให้เริ่มที่ Player POV หรือ Single Simulation ได้เลย ส่วนการปรับ Rate, Item Pool, Pity และ Free Roll อยู่ในแท็บ Admin Setup เพื่อไม่ให้หน้าหลักรกเกินไป</div>
+
+        <section class="card" id="pov">
+          <div class="card-head"><div><h2 class="card-title">Player POV Simulator</h2><p class="card-desc">ใส่งบเติมเงิน แล้วจำลอง Monte Carlo เพื่อดูโอกาสได้ SSR หรือ Target Item</p></div><span class="pill">Recommended First</span></div>
+          <div class="card-body">
+            <div class="form-grid three">
+              <div class="field"><label>งบเติมเงิน</label><input id="budget" type="number" min="0" step="1" value="3000"></div>
+              <div class="field"><label>ราคาต่อ Roll</label><input id="povPrice" type="number" min="1" step="1" value="30"></div>
+              <div class="field"><label>จำนวน Simulation</label><input id="povRuns" type="number" min="1" max="5000" step="1" value="1000"></div>
+            </div>
+            <div class="form-grid" style="margin-top:14px">
+              <div class="field"><label>Target Item (Optional)</label><select id="targetItem"></select><span class="hint">ใช้ดูโอกาสได้ Item เฉพาะอย่างน้อย 1 ชิ้น</span></div>
+              <div class="field"><label>ใช้ Free Roll Rule จาก Admin</label><label class="toggle" style="margin-top:8px"><input id="povFreeToggle" type="checkbox"><span class="switch"></span>เปิดใช้ใน Player POV</label></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="runPovBtn">Run Player POV</button><button class="btn secondary" data-tab-jump="admin">แก้ Rate / Pool</button></div>
+            <div id="povValidation" class="status">ตัวอย่าง: งบ 3,000 บาท / ราคา 30 บาท / 1,000 รอบ เพื่อดูโอกาสได้ SSR อย่างน้อย 1 ครั้ง</div>
+          </div>
+        </section>
+
+        <section class="card" id="single">
+          <div class="card-head"><div><h2 class="card-title">Single Simulation</h2><p class="card-desc">สุ่มตามจำนวนครั้งที่ต้องการ เหมาะกับการทดสอบผลลัพธ์แบบหนึ่งรอบ</p></div><span class="pill">Quick Test</span></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field"><label>จำนวนครั้งที่สุ่ม</label><input id="rollCount" type="number" min="1" max="50000" step="1" value="100"><span class="hint">ต้องมากกว่า 0</span></div>
+              <div class="field"><label>ราคาต่อ Paid Roll</label><input id="pricePerRoll" type="number" min="0" step="1" value="30"><span class="hint">ใช้คำนวณค่าใช้จ่ายรวม</span></div>
+            </div>
+            <div class="btn-row"><button class="btn secondary small" data-preset-rolls="100">100 ครั้ง</button><button class="btn secondary small" data-preset-rolls="1000">1,000 ครั้ง</button><button class="btn secondary small" data-preset-rolls="10000">10,000 ครั้ง</button></div>
+            <div class="field" style="margin-top:14px"><label>Simulation Note</label><input id="simNote" type="text" placeholder="เช่น Banner A / Test Case 1"></div>
+            <div class="btn-row"><button class="btn" id="startSimBtn">✨ Start Simulation</button><button class="btn secondary" id="resetLatestBtn">↺ Reset Latest Result</button></div>
+            <div id="singleValidation" class="status">พร้อมจำลองเมื่อ Rate และ Item Pool ถูกต้อง</div>
+          </div>
+        </section>
+
+        <section class="card full">
+          <div class="card-head"><div><h2 class="card-title">Result Dashboard</h2><p class="card-desc">ผลลัพธ์ล่าสุดจะแสดงที่นี่แบบอ่านง่าย เหมาะกับมือใหม่: ดูเงินที่ใช้ มูลค่าที่ได้คืน กำไร/ขาดทุน EV จำนวน SSR และของที่ออกบ่อยที่สุด</p></div><span class="pill">Live Output</span></div>
+          <div class="card-body"><div id="singleResultArea" class="empty">ยังไม่มีผลลัพธ์ กด Start Simulation เพื่อแสดง Dashboard</div><div id="povResultArea" style="margin-top:18px"></div></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-admin">
+      <div class="section-grid">
+        <div class="full mode-note"><b>Admin Setup:</b> หน้านี้คือหลังบ้านสำหรับตั้งค่า ก่อนเปิดให้ผู้เล่นจำลองจริง แนะนำตรวจ Rate ให้ครบ 100% และเติม Item ให้ครบทุก Rarity ที่มี Rate มากกว่า 0</div>
+        <section class="card" id="rate">
+          <div class="card-head"><div><h2 class="card-title">Rate Setting</h2><p class="card-desc">ตั้งค่า Drop Rate ของ SSR / SR / R / N โดย Rate รวมต้องเท่ากับ 100%</p></div><span class="pill">Must = 100%</span></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field"><label><span class="rarity-dot SSR"></span> SSR Rate (%)</label><input id="rateSSR" type="number" min="0" step="0.01" value="1"></div>
+              <div class="field"><label><span class="rarity-dot SR"></span> SR Rate (%)</label><input id="rateSR" type="number" min="0" step="0.01" value="9"></div>
+              <div class="field"><label><span class="rarity-dot R"></span> R Rate (%)</label><input id="rateR" type="number" min="0" step="0.01" value="30"></div>
+              <div class="field"><label><span class="rarity-dot N"></span> N Rate (%)</label><input id="rateN" type="number" min="0" step="0.01" value="60"></div>
+            </div>
+            <div class="rate-total"><div><div class="hint">Current total rate</div><strong id="rateTotalText">100%</strong></div><span id="rateBadge" class="pill">Valid</span></div><div class="progress"><span id="rateProgress"></span></div><div id="rateValidation" class="status good">Rate พร้อมใช้งาน รวมครบ 100%</div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-head"><div><h2 class="card-title">Pity & Free Roll Rule</h2><p class="card-desc">ตั้งค่ากติกาพิเศษให้ใช้ร่วมกับ Single Simulation และ Player POV</p></div><span class="pill">Advanced Rule</span></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field"><label>Free Roll Rule</label><label class="toggle" style="margin-top:8px"><input id="freeToggle" type="checkbox"><span class="switch"></span>เปิดใช้ Free Roll</label><span class="hint">ฟรีโรลนับจาก paid rolls เท่านั้น และ free rolls ไม่สร้าง free rolls ซ้ำ</span></div>
+              <div class="field"><label>Pity System</label><label class="toggle" style="margin-top:8px"><input id="pityToggle" type="checkbox"><span class="switch"></span>เปิดใช้ Pity</label><span class="hint">ถ้าไม่ออก SSR ครบจำนวน จะการันตี SSR</span></div>
+              <div class="field"><label>Paid Rolls Required (X)</label><input id="freeEvery" type="number" min="1" step="1" value="10"></div>
+              <div class="field"><label>Free Rolls Granted (Y)</label><input id="freeAmount" type="number" min="0" step="1" value="1"></div>
+              <div class="field"><label>Pity SSR Guarantee After</label><input id="pityAfter" type="number" min="1" step="1" value="90"></div>
+              <div class="field"><label>Target EV Return (%)</label><input id="targetEV" type="number" min="0" step="0.01" value="80"><span class="hint">กำหนด EV ที่ผู้เล่นควรได้รับคืนจากเงินที่จ่าย เช่น 80 = ควรได้มูลค่ากลับ 80% ของเงินที่ใช้</span></div>
+            </div>
+          </div>
+        </section>
+        <section class="card full" id="pool">
+          <div class="card-head"><div><h2 class="card-title">Item Pool Management</h2><p class="card-desc">เพิ่มรายชื่อ Item/ตัวละคร เลือก Rarity ได้ พร้อมแก้ไขและลบจาก Pool สีแต่ละระดับแยกชัดเจน</p></div><span class="pill" id="poolCountPill">0 Items</span></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field"><label>Item / Character Name</label><input id="itemName" type="text" placeholder="เช่น Crimson Queen, Golden Knight"></div>
+              <div class="field"><label>Rarity</label><select id="itemRarity"><option value="SSR">SSR</option><option value="SR">SR</option><option value="R">R</option><option value="N">N</option></select></div>
+              <div class="field"><label>Item Value / ราคาไอเทม</label><input id="itemValue" type="number" min="0" step="1" value="0" placeholder="เช่น 500"><span class="hint">มูลค่าต่อ 1 ชิ้น</span></div><div class="field"><label>Amt. / จำนวนชิ้น</label><input id="itemAmount" type="number" min="1" step="1" value="1" placeholder="เช่น 1"><span class="hint">จำนวนชิ้นที่ได้รับต่อครั้งที่สุ่มเจอ</span></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="addItemBtn">+ Add Item</button><button class="btn secondary" id="seedBtn">เติมตัวอย่าง Item</button><button class="btn danger" id="clearPoolBtn">ล้าง Pool</button></div>
+            <div id="poolValidation" class="status warn">ยังไม่มี Item ใน Pool — เพิ่มอย่างน้อย 1 ชิ้นใน Rarity ที่มี Rate มากกว่า 0</div>
+            <div style="margin-top:16px" id="itemTableArea"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-analytics">
+      <div class="section-grid">
+        <div class="full mode-note"><b>Analytics & Export:</b> รวมประวัติการสุ่ม, กราฟภาพรวม และปุ่มส่งออก CSV ไว้หลังสุด เพราะเป็นขั้นตอนหลังจาก Simulation แล้ว</div>
+        <section class="card full" id="history">
+          <div class="card-head"><div><h2 class="card-title">History / Chart / Insight</h2><p class="card-desc">เก็บประวัติ Simulation ล่าสุด 10 รอบ พร้อมกราฟสรุปและ Insight อ่านง่าย</p></div><div class="btn-row" style="margin:0"><button class="btn secondary small" id="resetHistoryBtn">Reset History</button></div></div>
+          <div class="card-body"><div id="historyArea" class="empty">ยังไม่มีประวัติการสุ่ม — กด Start Simulation เพื่อเริ่มเก็บ History และแสดง Chart</div></div>
+        </section>
+        <section class="card full" id="export">
+          <div class="card-head"><div><h2 class="card-title">Advanced CSV Export</h2><p class="card-desc">ส่งออกผลลัพธ์ล่าสุด, Player POV Summary และ History Summary เป็น CSV ได้ครบถ้วน</p></div><span class="pill">CSV Ready</span></div>
+          <div class="card-body"><div class="btn-row" style="margin-top:0"><button class="btn" id="exportLatestBtn">Export Latest Pull Result CSV</button><button class="btn" id="exportPovBtn">Export Player POV Summary CSV</button><button class="btn secondary" id="exportHistoryBtn">Export History CSV</button></div><div class="status">CSV จะมีข้อมูลสำคัญ เช่น roll no., rarity, item name, cost type, cost, item value, profit/loss, budget, paid rolls, free rolls, total rolls, probability, EV และ averages</div></div>
+        </section>
+      </div>
+    </section>
+    <p class="footer-note">Single-file HTML. No external library required. Designed for Player-first flow and Admin-friendly setup.</p>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const rarities = ["SSR", "SR", "R", "N"];
+    const els = {};
+    const state = { items: [], latestPulls: [], latestSummary: null, latestPov: null, history: [] };
+    const $ = id => document.getElementById(id);
+    function initEls(){ ["rateSSR","rateSR","rateR","rateN","rateTotalText","rateBadge","rateProgress","rateValidation","heroRate","heroItems","heroHistory","heroPity","itemName","itemRarity","itemValue","itemAmount","addItemBtn","seedBtn","clearPoolBtn","poolValidation","itemTableArea","poolCountPill","rollCount","pricePerRoll","freeToggle","freeEvery","freeAmount","pityToggle","pityAfter","targetEV","simNote","startSimBtn","resetLatestBtn","singleValidation","singleResultArea","budget","povPrice","povRuns","targetItem","povFreeToggle","runPovBtn","povValidation","povResultArea","historyArea","resetHistoryBtn","exportLatestBtn","exportPovBtn","exportHistoryBtn","toast"].forEach(id=>els[id]=$(id)); }
+    function fmt(n,d=0){return Number.isFinite(n)?Number(n).toLocaleString("th-TH",{maximumFractionDigits:d,minimumFractionDigits:d}):"-"} function pct(n,d=2){return Number.isFinite(n)?Number(n).toFixed(d)+"%":"-"}
+    const LIMITS = { maxSingleRolls: 50000, maxPovRuns: 5000, maxPovTotalRolls: 2000, maxMonteCarloOperations: 2000000 };
+    function money(n,d=0){return (Number.isFinite(Number(n))?Number(n):0).toLocaleString("th-TH",{maximumFractionDigits:d,minimumFractionDigits:d})+" บาท"}
+    function getTargetEV(){const v=Number(els.targetEV?.value);return Number.isFinite(v)&&v>=0?v:0}
+    function economySummary(totalCost,totalValue){totalCost=Number(totalCost)||0;totalValue=Number(totalValue)||0;const targetEV=getTargetEV(),expectedReturnValue=totalCost*targetEV/100,profit=totalValue-totalCost,profitPercent=totalCost>0?profit/totalCost*100:0,evDelta=totalValue-expectedReturnValue,evDeltaPercent=expectedReturnValue>0?evDelta/expectedReturnValue*100:0;return{totalCost,totalValue,targetEV,expectedReturnValue,profit,profitPercent,evDelta,evDeltaPercent}}
+    function profitText(percent){if(!Number.isFinite(percent))return"-";return percent>=0?`กำไร ${pct(percent,2)}`:`ขาดทุน ${pct(Math.abs(percent),2)}`}
+    function renderEconomyBars(e){const max=Math.max(e.totalCost||0,e.totalValue||0,e.expectedReturnValue||0,1);const rows=[["Spent",e.totalCost],["Return",e.totalValue],["Target EV",e.expectedReturnValue]];return rows.map(([label,val])=>`<div class="bar-row"><strong>${label}</strong><div class="bar"><span style="width:${Math.min(100,(val/max)*100)}%"></span></div><span>${money(val,0)}</span></div>`).join("")}
+
+    function escapeHtml(str){return String(str).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+    function toast(msg){els.toast.textContent=msg;els.toast.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>els.toast.classList.remove("show"),2600)}
+    function setStatus(el,type,text){el.className="status "+(type||"");el.textContent=text}
+    function switchTab(name){document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));document.querySelectorAll(".tab-panel").forEach(p=>p.classList.toggle("active",p.id==="tab-"+name));window.scrollTo({top:0,behavior:"smooth"})}
+    function getRates(){const rates={};rarities.forEach(r=>{const v=Number(els["rate"+r].value);rates[r]=Number.isFinite(v)?v:NaN});return rates}
+    function getRateTotal(){const rates=getRates();return rarities.reduce((s,r)=>s+(Number.isFinite(rates[r])?rates[r]:0),0)}
+    function validateRates(){const rates=getRates(),total=getRateTotal(),hasInvalid=rarities.some(r=>!Number.isFinite(rates[r])||rates[r]<0),is100=Math.abs(total-100)<.0001;els.rateTotalText.textContent=pct(total,2);els.heroRate.textContent=pct(total,total%1===0?0:2);els.rateProgress.style.width=Math.min(100,Math.max(0,total))+"%";if(hasInvalid){setStatus(els.rateValidation,"bad","Rate ต้องเป็นตัวเลขและห้ามติดลบ");els.rateBadge.textContent="Invalid";return false}if(!is100){setStatus(els.rateValidation,"bad","Rate รวมต้องเท่ากับ 100% ตอนนี้รวมได้ "+pct(total,2));els.rateBadge.textContent="Need 100%";return false}setStatus(els.rateValidation,"good","Rate พร้อมใช้งาน รวมครบ 100%");els.rateBadge.textContent="Valid";return true}
+    function validatePool(){const rates=getRates(),missing=[];rarities.forEach(r=>{if((rates[r]||0)>0&&state.items.filter(i=>i.rarity===r).length===0)missing.push(r)});if(!state.items.length){setStatus(els.poolValidation,"warn","ยังไม่มี Item ใน Pool — เพิ่มอย่างน้อย 1 ชิ้นใน Rarity ที่มี Rate มากกว่า 0");return false}if(missing.length){setStatus(els.poolValidation,"bad","Rarity ที่มี Rate > 0 ต้องมี Item อย่างน้อย 1 ชิ้น: "+missing.join(", "));return false}setStatus(els.poolValidation,"good","Item Pool พร้อมใช้งาน ครบทุก Rarity ที่มี Rate มากกว่า 0");return true}
+    function validateAll(){const okRate=validateRates(),okPool=validatePool();updateHero();return okRate&&okPool}
+    function addItem(name,rarity,value,amount){name=(name||"").trim();value=Number(value);amount=Math.floor(Number(amount));if(!name){toast("กรุณากรอกชื่อ Item ก่อนเพิ่ม");return}if(!rarities.includes(rarity)){toast("Rarity ไม่ถูกต้อง");return}if(!Number.isFinite(value)||value<0){toast("ราคาไอเทมต้องเป็นตัวเลขและห้ามติดลบ");return}if(!Number.isFinite(amount)||amount<1){toast("จำนวน Amt. ต้องเป็นตัวเลขและต้องมากกว่า 0");return}state.items.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,rarity,value,amount});els.itemName.value="";els.itemValue.value="0";els.itemAmount.value="1";renderItems();updateTargetItems();validateAll();toast("เพิ่ม Item พร้อมราคาและจำนวนเรียบร้อย")}
+    function seedItems(){state.items=[{id:"s1",name:"Aurora Empress",rarity:"SSR",value:3000,amount:1},{id:"s2",name:"Crimson Dragon",rarity:"SSR",value:2500,amount:1},{id:"s3",name:"Moonlit Assassin",rarity:"SR",value:700,amount:1},{id:"s4",name:"Royal Gunner",rarity:"SR",value:600,amount:1},{id:"s5",name:"Arcane Knight",rarity:"R",value:120,amount:2},{id:"s6",name:"Silver Medic",rarity:"R",value:100,amount:2},{id:"s7",name:"Training Soldier",rarity:"N",value:20,amount:5},{id:"s8",name:"Basic Supply Box",rarity:"N",value:10,amount:10}];renderItems();updateTargetItems();validateAll();toast("เติมตัวอย่าง Item พร้อมราคาและจำนวนแล้ว")}
+    function renderItems(){els.poolCountPill.textContent=state.items.length+" Items";if(!state.items.length){els.itemTableArea.innerHTML='<div class="empty">ยังไม่มี Item ใน Pool<br>เพิ่มรายชื่อ Item/ตัวละคร แล้วเลือก Rarity เพื่อเริ่มจำลอง</div>';return}state.items=state.items.map(i=>({...i,value:Math.max(0,Number(i.value)||0),amount:Math.max(1,Math.floor(Number(i.amount)||1))}));const rows=state.items.map((it,idx)=>`<tr><td>${idx+1}</td><td><input value="${escapeHtml(it.name)}" data-edit-name="${it.id}" aria-label="Edit item name"></td><td><select data-edit-rarity="${it.id}" aria-label="Edit rarity">${rarities.map(r=>`<option value="${r}" ${it.rarity===r?"selected":""}>${r}</option>`).join("")}</select></td><td><span class="rarity-badge ${it.rarity}">${it.rarity}</span></td><td><input type="number" min="0" step="1" value="${it.value}" data-edit-value="${it.id}" aria-label="Edit item value"></td><td><input type="number" min="1" step="1" value="${it.amount}" data-edit-amount="${it.id}" aria-label="Edit item amount"></td><td>${money(it.value*it.amount,2)}</td><td><button class="btn danger small" data-delete="${it.id}">Delete</button></td></tr>`).join("");els.itemTableArea.innerHTML=`<div class="table-wrap"><table><thead><tr><th>#</th><th>Item Name</th><th>Edit Rarity</th><th>Color Level</th><th>Price / ชิ้น</th><th>Amt.</th><th>Total Value</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table></div>`;els.itemTableArea.querySelectorAll("[data-delete]").forEach(btn=>btn.addEventListener("click",()=>{state.items=state.items.filter(i=>i.id!==btn.dataset.delete);renderItems();updateTargetItems();validateAll();toast("ลบ Item แล้ว")}));els.itemTableArea.querySelectorAll("[data-edit-name]").forEach(input=>input.addEventListener("change",()=>{const item=state.items.find(i=>i.id===input.dataset.editName);if(item)item.name=input.value.trim()||item.name;renderItems();updateTargetItems();toast("แก้ไขชื่อ Item แล้ว")}));els.itemTableArea.querySelectorAll("[data-edit-rarity]").forEach(sel=>sel.addEventListener("change",()=>{const item=state.items.find(i=>i.id===sel.dataset.editRarity);if(item)item.rarity=sel.value;renderItems();updateTargetItems();validateAll();toast("แก้ไข Rarity แล้ว")}));els.itemTableArea.querySelectorAll("[data-edit-value]").forEach(input=>input.addEventListener("change",()=>{const item=state.items.find(i=>i.id===input.dataset.editValue);if(item)item.value=Math.max(0,Number(input.value)||0);renderItems();updateTargetItems();toast("แก้ไขราคา Item แล้ว")}));els.itemTableArea.querySelectorAll("[data-edit-amount]").forEach(input=>input.addEventListener("change",()=>{const item=state.items.find(i=>i.id===input.dataset.editAmount);if(item)item.amount=Math.max(1,Math.floor(Number(input.value)||1));renderItems();updateTargetItems();toast("แก้ไขจำนวน Item แล้ว")}))}
+    function chooseRarity(rates,pity){if(pity.enabled&&pity.counter>=pity.after-1)return{rarity:"SSR",pityTriggered:true};const roll=Math.random()*100;let acc=0;for(const r of rarities){acc+=rates[r];if(roll<acc)return{rarity:r,pityTriggered:false}}return{rarity:"N",pityTriggered:false}}
+    function chooseItem(rarity){const pool=state.items.filter(i=>i.rarity===rarity);return pool.length?pool[Math.floor(Math.random()*pool.length)]:null}
+    function getFreeRolls(paidRolls,enabled=els.freeToggle.checked){const every=Math.max(1,Math.floor(Number(els.freeEvery.value)||0)),amount=Math.max(0,Math.floor(Number(els.freeAmount.value)||0));return enabled?Math.floor(paidRolls/every)*amount:0}
+    function getPityConfig(){return{enabled:els.pityToggle.checked,after:Math.max(1,Math.floor(Number(els.pityAfter.value)||1)),counter:0}}
+    function runPulls(paidRolls,price,options={}){const rates=getRates(),useFree=options.useFree??els.freeToggle.checked,freeRolls=useFree?getFreeRolls(paidRolls,true):0,totalRolls=paidRolls+freeRolls,pity=options.pityConfig||getPityConfig(),results=[],counts={SSR:0,SR:0,R:0,N:0},itemCounts={},itemValueTotals={};let totalItemValue=0;for(let i=1;i<=totalRolls;i++){const costType=i<=paidRolls?"paid":"free";const {rarity,pityTriggered}=chooseRarity(rates,pity);const item=chooseItem(rarity);if(!item)throw new Error("Missing item pool for rarity "+rarity);const itemValue=Number(item.value)||0,itemAmount=Math.max(1,Math.floor(Number(item.amount)||1)),returnValue=itemValue*itemAmount;counts[rarity]++;itemCounts[item.name]=(itemCounts[item.name]||0)+1;itemValueTotals[item.name]=(itemValueTotals[item.name]||0)+returnValue;totalItemValue+=returnValue;if(rarity==="SSR")pity.counter=0;else pity.counter++;results.push({rollNo:i,rarity,itemName:item.name,itemValue,itemAmount,returnValue,costType,cost:costType==="paid"?price:0,pityTriggered})}return{results,counts,itemCounts,itemValueTotals,totalItemValue,paidRolls,freeRolls,totalRolls,totalCost:paidRolls*price,economy:economySummary(paidRolls*price,totalItemValue)}}
+    function mostCommon(counts){return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0]?.[0]||"-"}
+    function startSimulation(){const paidRolls=Math.floor(Number(els.rollCount.value)),price=Number(els.pricePerRoll.value);if(!validateAll()){setStatus(els.singleValidation,"bad","ไม่สามารถสุ่มได้: กรุณาแก้ Rate และ Item Pool ให้ถูกต้องก่อน");switchTab("admin");return}if(!Number.isFinite(paidRolls)||paidRolls<=0){setStatus(els.singleValidation,"bad","จำนวนครั้งที่สุ่มต้องมากกว่า 0");return}if(paidRolls>LIMITS.maxSingleRolls){setStatus(els.singleValidation,"bad",`จำนวนสุ่มสูงเกิน Limit (${fmt(LIMITS.maxSingleRolls)} ครั้ง) เพื่อป้องกัน browser ค้าง`);return}if(!Number.isFinite(price)||price<0){setStatus(els.singleValidation,"bad","ราคาต่อครั้งต้องมากกว่าหรือเท่ากับ 0");return}try{const data=runPulls(paidRolls,price);state.latestPulls=data.results;state.latestSummary={date:new Date().toLocaleString("th-TH"),note:els.simNote.value.trim(),...data,rateSnapshot:getRates(),pityEnabled:els.pityToggle.checked,pityAfter:Number(els.pityAfter.value),freeEnabled:els.freeToggle.checked,freeEvery:Number(els.freeEvery.value),freeAmount:Number(els.freeAmount.value)};state.history.unshift(state.latestSummary);state.history=state.history.slice(0,10);renderSingleResult(state.latestSummary);renderHistory();updateHero();setStatus(els.singleValidation,"good","Simulation สำเร็จ — สุ่มตาม Rate จริงและอัปเดต History แล้ว");toast("สุ่มสำเร็จ พร้อม Export CSV")}catch(err){setStatus(els.singleValidation,"bad",err.message)}}
+    function renderSingleResult(s){const most=mostCommon(s.counts),topItem=Object.entries(s.itemCounts).sort((a,b)=>b[1]-a[1])[0]||["-",0],ssrRateActual=s.totalRolls?(s.counts.SSR/s.totalRolls)*100:0,expectedCostPerSSR=s.counts.SSR>0?s.totalCost/s.counts.SSR:Infinity,e=s.economy||economySummary(s.totalCost,s.totalItemValue||0),profitClass=e.profit>=0?"money-positive":"money-negative";els.singleResultArea.className="";els.singleResultArea.innerHTML=`<div class="summary-grid"><div class="summary-card"><div class="label">ใช้เงินไป <span class="help-dot">?</span></div><div class="value">${money(e.totalCost)}</div><div class="card-help">ยอดเงินจริงที่ผู้เล่นจ่ายเพื่อสุ่มรอบนี้ นับเฉพาะ Paid Roll ไม่รวม Free Roll</div><div class="sub">Paid ${fmt(s.paidRolls)} + Free ${fmt(s.freeRolls)}</div></div><div class="summary-card"><div class="label">ได้รับกลับ <span class="help-dot">?</span></div><div class="value money-positive">${money(e.totalValue)}</div><div class="card-help">มูลค่ารวมของของรางวัลที่สุ่มได้ คำนวณจากราคาไอเทม × จำนวนชิ้น</div><div class="sub">รวมมูลค่า Item ทุกชิ้นที่สุ่มได้จากราคา × จำนวน</div></div><div class="summary-card"><div class="label">กำไร / ขาดทุน <span class="help-dot">?</span></div><div class="value ${profitClass}">${money(e.profit)}</div><div class="card-help">เทียบมูลค่าที่ได้รับกลับกับเงินที่จ่าย ถ้าเป็นบวกคือคุ้ม/กำไร ถ้าติดลบคือขาดทุน</div><div class="sub">${profitText(e.profitPercent)} จากเงินที่เสียไป</div></div><div class="summary-card"><div class="label">Target EV <span class="help-dot">?</span></div><div class="value">${money(e.expectedReturnValue)}</div><div class="card-help">มูลค่าที่ระบบคาดหวังว่าผู้เล่นควรได้รับคืน ตามเปอร์เซ็นต์ EV ที่ตั้งไว้ใน Admin Setup</div><div class="sub">ควรได้คืน ${pct(e.targetEV,2)} / ส่วนต่าง ${money(e.evDelta)}</div></div><div class="summary-card"><div class="label">SSR Count <span class="help-dot">?</span></div><div class="value">${fmt(s.counts.SSR)}</div><div class="card-help">จำนวนครั้งที่สุ่มได้ระดับ SSR ในรอบนี้ ยิ่งสูงแปลว่าได้ของแรร์มากขึ้น</div><div class="sub">Actual SSR Rate ${pct(ssrRateActual,2)}</div></div></div><div class="summary-grid" style="margin-top:12px"><div class="summary-card"><div class="label">Total Rolls <span class="help-dot">?</span></div><div class="value">${fmt(s.totalRolls)}</div><div class="card-help">จำนวนครั้งที่สุ่มทั้งหมดในรอบนี้ รวมทั้ง Paid Roll และ Free Roll</div><div class="sub">จำนวนสุ่มรวมทั้งหมด</div></div><div class="summary-card"><div class="label">Most Common <span class="help-dot">?</span></div><div class="value"><span class="rarity-badge ${most}">${most}</span></div><div class="card-help">ระดับความแรร์ที่ออกบ่อยที่สุด ใช้ดูภาพรวมว่าผลสุ่มส่วนใหญ่ไปอยู่ระดับไหน</div><div class="sub">Rarity ที่ออกมากที่สุด</div></div><div class="summary-card"><div class="label">Top Item <span class="help-dot">?</span></div><div class="value" style="font-size:22px">${escapeHtml(topItem[0])}</div><div class="card-help">ไอเทมที่ออกซ้ำมากที่สุดในรอบนี้ ช่วยดูว่าของชิ้นไหนเป็นผลลัพธ์หลัก</div><div class="sub">ออกมากที่สุด × ${fmt(topItem[1])}</div></div><div class="summary-card"><div class="label">Cost / SSR <span class="help-dot">?</span></div><div class="value">${s.counts.SSR?money(expectedCostPerSSR,2):"-"}</div><div class="card-help">เงินเฉลี่ยที่ใช้ต่อการได้ SSR 1 ครั้ง ถ้าค่านี้ต่ำแปลว่าได้ SSR คุ้มกว่า</div><div class="sub">ค่าใช้จ่ายเฉลี่ยต่อ SSR</div></div><div class="summary-card"><div class="label">EV Status <span class="help-dot">?</span></div><div class="value ${e.evDelta>=0?"money-positive":"money-negative"}">${e.evDelta>=0?"สูงกว่า EV":"ต่ำกว่า EV"}</div><div class="card-help">สรุปว่าผลสุ่มรอบนี้ให้มูลค่ามากกว่าหรือน้อยกว่า EV เป้าหมายที่ตั้งไว้</div><div class="sub">ต่างจาก EV ${pct(e.evDeltaPercent,2)}</div></div></div><div class="split"><div class="chart-box"><h3 class="chart-title">Rate Setting vs Actual Result</h3><div class="table-wrap"><table><thead><tr><th>Rarity</th><th>Rate Setting</th><th>Count</th><th>Actual %</th><th>Diff</th></tr></thead><tbody>${rarities.map(r=>`<tr><td><span class="rarity-badge ${r}">${r}</span></td><td>${pct(s.rateSnapshot[r],2)}</td><td>${fmt(s.counts[r])}</td><td>${pct((s.counts[r]/s.totalRolls)*100,2)}</td><td>${pct(((s.counts[r]/s.totalRolls)*100)-s.rateSnapshot[r],2)}</td></tr>`).join("")}</tbody></table></div></div><div class="chart-box"><h3 class="chart-title">Economy / Value Insight</h3>${renderEconomyBars(e)}<div class="status ${e.profit>=0?"good":"warn"}">ผู้เล่นใช้เงินไป ${money(e.totalCost)} ได้รับมูลค่ากลับ ${money(e.totalValue)} สรุปคือ ${e.profit>=0?"กำไร":"ขาดทุน"} ${money(Math.abs(e.profit))} หรือ ${pct(Math.abs(e.profitPercent),2)} จากเงินที่เสียไป</div></div></div><div class="split"><div class="chart-box"><h3 class="chart-title">Visual Summary</h3>${renderBars(s.counts,s.totalRolls)}<div class="status ${s.counts.SSR?"good":"warn"}">${s.counts.SSR?`รอบนี้ออก SSR ${fmt(s.counts.SSR)} ครั้ง ค่าใช้จ่ายเฉลี่ยต่อ SSR ประมาณ ${fmt(expectedCostPerSSR,2)}`:`รอบนี้ยังไม่ออก SSR แนะนำลองดู Player POV เพื่อประเมินโอกาสจากงบเติมเงินหลายรอบ`}</div></div><div class="chart-box"><h3 class="chart-title">Item Result Summary</h3>${renderItemChips(s.itemCounts,s.itemValueTotals)}</div></div><div class="chart-box" style="margin-top:18px"><h3 class="chart-title">Latest Pull Table</h3>${renderPullTable(s.results.slice(0,80))}<div class="hint" style="margin-top:10px">แสดง 80 รายการแรกเพื่อให้อ่านง่าย แต่ CSV จะ Export ผลลัพธ์ล่าสุดครบทุก Roll</div></div>`}
+    function renderBars(counts,total){return rarities.map(r=>{const v=total?(counts[r]/total)*100:0;return`<div class="bar-row"><strong><span class="rarity-dot ${r}"></span> ${r}</strong><div class="bar"><span class="${r}" style="width:${Math.min(100,v)}%"></span></div><span>${pct(v,2)}</span></div>`}).join("")}
+    function renderItemChips(itemCounts,itemValueTotals={}){const itemByName=Object.fromEntries(state.items.map(i=>[i.name,i]));const entries=Object.entries(itemCounts).sort((a,b)=>b[1]-a[1]);if(!entries.length)return'<div class="empty">ยังไม่มี Item Result</div>';return`<div class="item-list">${entries.map(([name,count])=>{const it=itemByName[name]||{rarity:"N",value:0,amount:1};return`<span class="chip ${it.rarity||"N"}">${escapeHtml(name)} × ${fmt(count)} · Amt ${fmt(it.amount||1)} · รวม ${money(itemValueTotals[name]||0,2)}</span>`}).join("")}</div>`}
+    function renderPullTable(results){if(!results.length)return'<div class="empty">ยังไม่มีผลลัพธ์</div>';return`<div class="table-wrap"><table><thead><tr><th>Roll</th><th>Rarity</th><th>Item</th><th>Price / ชิ้น</th><th>Amt.</th><th>Return Value</th><th>Cost Type</th><th>Pity</th></tr></thead><tbody>${results.map(r=>`<tr><td>${r.rollNo}</td><td><span class="rarity-badge ${r.rarity}">${r.rarity}</span></td><td>${escapeHtml(r.itemName)}</td><td>${money(r.itemValue||0)}</td><td>${fmt(r.itemAmount||1)}</td><td>${money(r.returnValue||0)}</td><td>${r.costType}</td><td>${r.pityTriggered?"Triggered":"-"}</td></tr>`).join("")}</tbody></table></div>`}
+    function runPlayerPov(){if(!validateAll()){setStatus(els.povValidation,"bad","ไม่สามารถจำลอง Player POV ได้: กรุณาแก้ Rate และ Item Pool ให้ถูกต้องก่อน");switchTab("admin");return}const budget=Number(els.budget.value),price=Number(els.povPrice.value),runs=Math.floor(Number(els.povRuns.value)),target=els.targetItem.value;if(!Number.isFinite(budget)||budget<0){setStatus(els.povValidation,"bad","งบเติมเงินต้องมากกว่าหรือเท่ากับ 0");return}if(!Number.isFinite(price)||price<=0){setStatus(els.povValidation,"bad","ราคาต่อ Roll ต้องมากกว่า 0");return}if(!Number.isFinite(runs)||runs<=0){setStatus(els.povValidation,"bad","จำนวน Simulation ต้องมากกว่า 0");return}if(runs>LIMITS.maxPovRuns){setStatus(els.povValidation,"bad",`จำนวน Simulation สูงเกิน Limit (${fmt(LIMITS.maxPovRuns)} รอบ) เพื่อป้องกัน browser ค้าง`);return}const paidRolls=Math.floor(budget/price),povUseFree=els.povFreeToggle.checked,freeRolls=getFreeRolls(paidRolls,povUseFree),totalRolls=paidRolls+freeRolls;if(totalRolls>LIMITS.maxPovTotalRolls){setStatus(els.povValidation,"bad",`จำนวน Roll ต่อ Simulation สูงเกิน Limit (${fmt(LIMITS.maxPovTotalRolls)} rolls) กรุณาลดงบหรือเพิ่มราคาต่อ roll`);return}if(totalRolls*runs>LIMITS.maxMonteCarloOperations){setStatus(els.povValidation,"bad",`จำนวนการจำลองรวมสูงเกิน Limit (${fmt(LIMITS.maxMonteCarloOperations)} operations) กรุณาลด Simulation หรือจำนวน Roll`);return}let hasSSR=0,zeroSSR=0,totalSSR=0,totalTarget=0,targetAtLeastOne=0,bestSSR=-Infinity,worstSSR=Infinity,totalReturnValue=0,profitableRuns=0;const rarityTotals={SSR:0,SR:0,R:0,N:0},sampleRuns=[];for(let i=0;i<runs;i++){const data=runPulls(paidRolls,price,{useFree:povUseFree,pityConfig:getPityConfig()}),ssr=data.counts.SSR;totalReturnValue+=data.totalItemValue;if(data.economy&&data.economy.profit>=0)profitableRuns++;totalSSR+=ssr;if(ssr>0)hasSSR++;if(ssr===0)zeroSSR++;bestSSR=Math.max(bestSSR,ssr);worstSSR=Math.min(worstSSR,ssr);rarities.forEach(r=>rarityTotals[r]+=data.counts[r]);const targetCount=target?data.results.filter(x=>x.itemName===target).length:0;totalTarget+=targetCount;if(target&&targetCount>0)targetAtLeastOne++;if(i<10)sampleRuns.push({run:i+1,ssr,targetCount,counts:data.counts})}const pov={date:new Date().toLocaleString("th-TH"),budget,price,paidRolls,freeRolls,totalRolls,simulationCount:runs,chanceAtLeastOneSSR:hasSSR/runs*100,chanceZeroSSR:zeroSSR/runs*100,averageSSR:totalSSR/runs,averageReturnValue:totalReturnValue/runs,averageProfit:totalReturnValue/runs-budget,averageProfitPercent:budget>0?(totalReturnValue/runs-budget)/budget*100:0,chanceProfit:profitableRuns/runs*100,targetEV:getTargetEV(),expectedReturnValue:budget*getTargetEV()/100,bestSSR,worstSSR,targetItem:target||"",chanceTargetAtLeastOne:target?targetAtLeastOne/runs*100:null,averageTarget:target?totalTarget/runs:null,rarityAverages:Object.fromEntries(rarities.map(r=>[r,rarityTotals[r]/runs])),freeRuleEnabled:povUseFree,freeEvery:Number(els.freeEvery.value),freeAmount:Number(els.freeAmount.value),pityEnabled:els.pityToggle.checked,pityAfter:Number(els.pityAfter.value),rateSnapshot:getRates(),sampleRuns};state.latestPov=pov;renderPovResult(pov);setStatus(els.povValidation,"good","Player POV Simulation สำเร็จ — พร้อม Export Summary CSV");toast("Player POV พร้อม Export แล้ว")}
+    function renderPovResult(p){const insight=p.chanceAtLeastOneSSR>=70?"โอกาสได้ SSR ค่อนข้างดี เหมาะกับงบนี้ถ้าผู้เล่นตั้งเป้า SSR อย่างน้อย 1 ครั้ง":p.chanceAtLeastOneSSR>=40?"โอกาสอยู่ระดับกลาง ผู้เล่นยังมีความเสี่ยงไม่ได้ SSR จึงควรแสดงความคาดหวังให้ชัดเจน":"โอกาสได้ SSR ยังต่ำ งบนี้อาจเหมาะกับการลองดวงมากกว่าการการันตีผลลัพธ์",profitClass=p.averageProfit>=0?"money-positive":"money-negative";els.povResultArea.innerHTML=`<div class="summary-grid"><div class="summary-card"><div class="label">Paid Rolls</div><div class="value">${fmt(p.paidRolls)}</div><div class="sub">จากงบ ${fmt(p.budget)} / ราคา ${fmt(p.price)}</div></div><div class="summary-card"><div class="label">Free Rolls</div><div class="value">${fmt(p.freeRolls)}</div><div class="sub">นับจาก paid rolls เท่านั้น</div></div><div class="summary-card"><div class="label">Chance ≥ 1 SSR</div><div class="value">${pct(p.chanceAtLeastOneSSR,2)}</div><div class="sub">Chance 0 SSR ${pct(p.chanceZeroSSR,2)} จาก ${fmt(p.simulationCount)} simulations</div></div><div class="summary-card"><div class="label">Avg Return Value</div><div class="value money-positive">${money(p.averageReturnValue,2)}</div><div class="sub">มูลค่าเฉลี่ยที่ได้รับกลับ</div></div><div class="summary-card"><div class="label">Avg Profit / Loss</div><div class="value ${profitClass}">${money(p.averageProfit,2)}</div><div class="sub">${profitText(p.averageProfitPercent)} โดยเฉลี่ย</div></div></div><div class="split"><div class="chart-box"><h3 class="chart-title">Monte Carlo Average Count</h3>${renderBars(p.rarityAverages,Math.max(1,p.totalRolls))}<div class="status good">เติม ${fmt(p.budget)} บาท จะสุ่มได้ Paid ${fmt(p.paidRolls)} ครั้ง + Free ${fmt(p.freeRolls)} ครั้ง รวม ${fmt(p.totalRolls)} ครั้ง และมีโอกาสได้ SSR อย่างน้อย 1 ประมาณ ${pct(p.chanceAtLeastOneSSR,2)}</div></div><div class="chart-box"><h3 class="chart-title">Player Value / EV Insight</h3>${renderEconomyBars(economySummary(p.budget,p.averageReturnValue))}<div class="status ${p.averageProfit>=0?"good":"warn"}">โดยเฉลี่ยผู้เล่นใช้เงิน ${money(p.budget)} ได้รับมูลค่ากลับ ${money(p.averageReturnValue,2)} คิดเป็น ${p.averageProfit>=0?"กำไร":"ขาดทุน"} ${money(Math.abs(p.averageProfit),2)} (${pct(Math.abs(p.averageProfitPercent),2)}) และมีโอกาสคุ้มทุน/กำไร ${pct(p.chanceProfit,2)}</div></div></div><div class="split"><div class="chart-box"><h3 class="chart-title">Insight</h3><div class="status">${insight}</div><div class="status ${p.worstSSR===0?"warn":"good"}">Best SSR Result: ${fmt(p.bestSSR)} ครั้ง / Worst SSR Result: ${fmt(p.worstSSR)} ครั้ง${p.targetItem?`<br>Target Item: ${escapeHtml(p.targetItem)} โอกาสได้อย่างน้อย 1 ชิ้น ${pct(p.chanceTargetAtLeastOne,2)} / เฉลี่ย ${fmt(p.averageTarget,4)} ชิ้นต่อ simulation`:""}</div></div><div class="chart-box"><h3 class="chart-title">EV Target</h3><div class="status">ตั้งค่า EV ที่ควรได้รับ ${pct(p.targetEV,2)} ของงบเติมเงิน = ${money(p.expectedReturnValue,2)}<br>ผลเฉลี่ยจริงต่างจาก EV ${money(p.averageReturnValue-p.expectedReturnValue,2)} (${pct(p.expectedReturnValue>0?(p.averageReturnValue-p.expectedReturnValue)/p.expectedReturnValue*100:0,2)})</div></div></div><div class="chart-box" style="margin-top:18px"><h3 class="chart-title">Sample 10 Runs ล่าสุดจาก Monte Carlo</h3><div class="table-wrap"><table><thead><tr><th>Run</th><th>SSR</th><th>SR</th><th>R</th><th>N</th><th>Target Item</th></tr></thead><tbody>${p.sampleRuns.map(x=>`<tr><td>${x.run}</td><td>${x.counts.SSR}</td><td>${x.counts.SR}</td><td>${x.counts.R}</td><td>${x.counts.N}</td><td>${x.targetCount}</td></tr>`).join("")}</tbody></table></div></div>`}
+    function renderHistory(){els.heroHistory.textContent=state.history.length;if(!state.history.length){els.historyArea.className="empty";els.historyArea.innerHTML="ยังไม่มีประวัติการสุ่ม — กด Start Simulation เพื่อเริ่มเก็บ History และแสดง Chart";return}els.historyArea.className="";const totals={SSR:0,SR:0,R:0,N:0};let totalRolls=0;state.history.forEach(h=>{rarities.forEach(r=>totals[r]+=h.counts[r]);totalRolls+=h.totalRolls});els.historyArea.innerHTML=`<div class="split"><div class="chart-box"><h3 class="chart-title">History Visual Summary (${state.history.length} runs)</h3>${renderBars(totals,totalRolls)}<div class="status">รวมประวัติล่าสุด ${fmt(totalRolls)} rolls จาก ${state.history.length} simulations</div></div><div class="chart-box"><h3 class="chart-title">Recent Runs</h3><div class="table-wrap"><table><thead><tr><th>Time</th><th>Note</th><th>Rolls</th><th>Cost</th><th>SSR</th><th>Most Common</th></tr></thead><tbody>${state.history.map(h=>`<tr><td>${h.date}</td><td>${escapeHtml(h.note||"-")}</td><td>${fmt(h.totalRolls)}</td><td>${fmt(h.totalCost)}</td><td>${fmt(h.counts.SSR)}</td><td><span class="rarity-badge ${mostCommon(h.counts)}">${mostCommon(h.counts)}</span></td></tr>`).join("")}</tbody></table></div></div></div>`}
+    function updateTargetItems(){const current=els.targetItem.value;els.targetItem.innerHTML=`<option value="">ไม่เลือก Target Item</option>`+state.items.map(i=>`<option value="${escapeHtml(i.name)}">${escapeHtml(i.name)} (${i.rarity} · Amt ${fmt(i.amount||1)} · Value ${fmt((Number(i.value)||0)*(Number(i.amount)||1),0)})</option>`).join("");if(current)els.targetItem.value=current}
+    function updateHero(){els.heroItems.textContent=state.items.length;els.heroHistory.textContent=state.history.length;els.heroPity.textContent=els.pityToggle.checked?"ON":"OFF"}
+    function exportCSV(filename,rows){if(!rows||!rows.length){toast("ยังไม่มีข้อมูลสำหรับ Export");return}const headers=Object.keys(rows[0]);const csv=[headers.join(","),...rows.map(row=>headers.map(h=>csvCell(row[h])).join(","))].join("\n");const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Export CSV สำเร็จ: "+filename)}
+    function csvCell(value){if(value===null||value===undefined)return"";const s=String(value).replace(/"/g,'""');return /[",\n]/.test(s)?`"${s}"`:s}
+    function exportLatest(){if(!state.latestPulls.length){toast("ยังไม่มีผลลัพธ์ล่าสุด กรุณา Start Simulation ก่อน");return}exportCSV("latest_pull_result.csv",state.latestPulls.map(r=>({roll_no:r.rollNo,rarity:r.rarity,item_name:r.itemName,item_value_per_piece:r.itemValue||0,item_amount:r.itemAmount||1,return_value:r.returnValue||0,cost_type:r.costType,cost:r.cost,pity_triggered:r.pityTriggered?"yes":"no"})))}
+    function exportPov(){const p=state.latestPov;if(!p){toast("ยังไม่มี Player POV Summary กรุณา Run Player POV ก่อน");return}exportCSV("player_pov_summary.csv",[{generated_at:p.date,budget:p.budget,price_per_roll:p.price,paid_rolls:p.paidRolls,free_rolls:p.freeRolls,total_rolls:p.totalRolls,simulation_count:p.simulationCount,chance_at_least_1_ssr_percent:p.chanceAtLeastOneSSR,chance_0_ssr_percent:p.chanceZeroSSR,average_ssr:p.averageSSR,average_return_value:p.averageReturnValue,average_profit:p.averageProfit,average_profit_percent:p.averageProfitPercent,chance_profitable_percent:p.chanceProfit,target_ev_percent:p.targetEV,expected_return_value:p.expectedReturnValue,best_ssr:p.bestSSR,worst_ssr:p.worstSSR,target_item:p.targetItem,chance_target_at_least_1_percent:p.chanceTargetAtLeastOne,average_target_item:p.averageTarget,free_rule_enabled:p.freeRuleEnabled?"yes":"no",free_paid_rolls_required:p.freeEvery,free_rolls_granted:p.freeAmount,pity_enabled:p.pityEnabled?"yes":"no",pity_after:p.pityAfter,rate_ssr:p.rateSnapshot.SSR,rate_sr:p.rateSnapshot.SR,rate_r:p.rateSnapshot.R,rate_n:p.rateSnapshot.N}])}
+    function exportHistory(){if(!state.history.length){toast("ยังไม่มี History สำหรับ Export");return}exportCSV("simulation_history_summary.csv",state.history.map((h,idx)=>({no:idx+1,generated_at:h.date,note:h.note,paid_rolls:h.paidRolls,free_rolls:h.freeRolls,total_rolls:h.totalRolls,total_cost:h.totalCost,total_item_value:h.totalItemValue||0,profit:h.economy?h.economy.profit:0,profit_percent:h.economy?h.economy.profitPercent:0,target_ev_percent:h.economy?h.economy.targetEV:getTargetEV(),ssr:h.counts.SSR,sr:h.counts.SR,r:h.counts.R,n:h.counts.N,most_common_rarity:mostCommon(h.counts),pity_enabled:h.pityEnabled?"yes":"no",pity_after:h.pityAfter,free_rule_enabled:h.freeEnabled?"yes":"no",free_every:h.freeEvery,free_amount:h.freeAmount})))}
+    function bindEvents(){document.querySelectorAll(".tab-btn").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tab)));document.querySelectorAll("[data-tab-jump]").forEach(btn=>btn.addEventListener("click",()=>switchTab(btn.dataset.tabJump)));document.querySelectorAll("[data-preset-rolls]").forEach(btn=>btn.addEventListener("click",()=>{els.rollCount.value=btn.dataset.presetRolls;toast("ตั้งจำนวนสุ่มเป็น "+Number(btn.dataset.presetRolls).toLocaleString("th-TH")+" ครั้ง")}));rarities.forEach(r=>els["rate"+r].addEventListener("input",validateAll));els.addItemBtn.addEventListener("click",()=>addItem(els.itemName.value,els.itemRarity.value,els.itemValue.value,els.itemAmount.value));els.itemName.addEventListener("keydown",e=>{if(e.key==="Enter")addItem(els.itemName.value,els.itemRarity.value,els.itemValue.value,els.itemAmount.value)});els.itemValue.addEventListener("keydown",e=>{if(e.key==="Enter")addItem(els.itemName.value,els.itemRarity.value,els.itemValue.value,els.itemAmount.value)});els.itemAmount.addEventListener("keydown",e=>{if(e.key==="Enter")addItem(els.itemName.value,els.itemRarity.value,els.itemValue.value,els.itemAmount.value)});els.seedBtn.addEventListener("click",seedItems);els.clearPoolBtn.addEventListener("click",()=>{state.items=[];renderItems();updateTargetItems();validateAll();toast("ล้าง Item Pool แล้ว")});els.startSimBtn.addEventListener("click",startSimulation);els.resetLatestBtn.addEventListener("click",()=>{state.latestPulls=[];state.latestSummary=null;els.singleResultArea.className="empty";els.singleResultArea.innerHTML="ยังไม่มีผลลัพธ์ กด Start Simulation เพื่อแสดง Dashboard";setStatus(els.singleValidation,"","ล้างผลลัพธ์ล่าสุดแล้ว แต่ History ยังอยู่");toast("Reset Latest Result แล้ว")});els.runPovBtn.addEventListener("click",runPlayerPov);els.resetHistoryBtn.addEventListener("click",()=>{state.history=[];renderHistory();updateHero();toast("Reset History แล้ว")});els.exportLatestBtn.addEventListener("click",exportLatest);els.exportPovBtn.addEventListener("click",exportPov);els.exportHistoryBtn.addEventListener("click",exportHistory);els.pityToggle.addEventListener("change",updateHero);els.targetEV.addEventListener("input",()=>toast("อัปเดต Target EV แล้ว ผลลัพธ์รอบถัดไปจะใช้ค่านี้"));els.freeToggle.addEventListener("change",()=>toast(els.freeToggle.checked?"เปิด Free Roll Rule แล้ว":"ปิด Free Roll Rule แล้ว"));els.povFreeToggle.addEventListener("change",()=>toast(els.povFreeToggle.checked?"Player POV จะใช้ Free Roll Rule":"Player POV จะไม่ใช้ Free Roll Rule"))}
+    function boot(){initEls();bindEvents();seedItems();validateAll();renderHistory();updateHero()}
+    boot();
+  </script>
+  <div style="text-align:center;color:#d8aeea;font-size:12px;padding:0 16px 26px;">
+    Credit: <b style="color:#fff">SR : Cartoon</b> · Purple Team 💜
+  </div>
+</body>
+</html>
